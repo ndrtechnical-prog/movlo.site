@@ -78,8 +78,54 @@ function parseDocumentFields(doc: any): Record<string, any> {
   return out;
 }
 
+import { STARTER_ARTICLES } from "../../src/lib/defaultCatalog.js";
+
 let cachedArticles: { data: PublicArticleDoc[]; expiresAt: number } | null = null;
 let cachedSettings: { data: PublicSiteSettingsDoc; expiresAt: number } | null = null;
+
+function starterFallbackDocs(): PublicArticleDoc[] {
+  return STARTER_ARTICLES.filter((a) => a.status === "published").map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+    summary: a.summary,
+    contentMarkdown: a.contentMarkdown,
+    categorySlug: a.categorySlug,
+    categoryName: a.categoryName,
+    primaryKeyword: a.primaryKeyword,
+    secondaryKeywords: a.secondaryKeywords,
+    faqs: a.faqs,
+    internalLinks: a.internalLinks,
+    externalSources: a.externalSources,
+    featuredImageUrl: a.featuredImageUrl,
+    featuredImageAlt: a.featuredImageAlt,
+    authorName: a.authorName,
+    seoTitle: a.seoTitle,
+    seoDescription: a.seoDescription,
+    canonicalUrl: a.canonicalUrl,
+    schemaType: a.schemaType,
+    status: a.status,
+    readingTimeMinutes: a.readingTimeMinutes,
+    publishedAt: a.publishedAt
+  }));
+}
+
+function mergeWithStarter(dbArticles: PublicArticleDoc[]): PublicArticleDoc[] {
+  const bySlug = new Map<string, PublicArticleDoc>();
+  for (const starter of starterFallbackDocs()) {
+    bySlug.set(starter.slug.toLowerCase(), starter);
+  }
+  for (const dbArt of dbArticles) {
+    if (dbArt.slug && dbArt.status === "published") {
+      bySlug.set(dbArt.slug.toLowerCase(), dbArt);
+    }
+  }
+  return Array.from(bySlug.values()).sort((a, b) => {
+    const ta = new Date(a.publishedAt || a.updatedAt || 0).getTime();
+    const tb = new Date(b.publishedAt || b.updatedAt || 0).getTime();
+    return tb - ta;
+  });
+}
 
 export async function fetchPublishedArticlesPublic(): Promise<PublicArticleDoc[]> {
   const now = Date.now();
@@ -112,24 +158,22 @@ export async function fetchPublishedArticlesPublic(): Promise<PublicArticleDoc[]
     });
 
     if (!resp.ok) {
-      return [];
+      const merged = mergeWithStarter([]);
+      cachedArticles = { data: merged, expiresAt: now + 30_000 };
+      return merged;
     }
 
     const rows = (await resp.json()) as Array<{ document?: any }>;
-    const articles = rows
+    const dbArticles = rows
       .filter((r) => Boolean(r.document))
       .map((r) => parseDocumentFields(r.document) as PublicArticleDoc)
-      .filter((a) => a.slug && a.title && a.status === "published")
-      .sort((a, b) => {
-        const ta = new Date(a.publishedAt || a.updatedAt || 0).getTime();
-        const tb = new Date(b.publishedAt || b.updatedAt || 0).getTime();
-        return tb - ta;
-      });
+      .filter((a) => a.slug && a.title && a.status === "published");
 
-    cachedArticles = { data: articles, expiresAt: now + 30_000 };
-    return articles;
+    const merged = mergeWithStarter(dbArticles);
+    cachedArticles = { data: merged, expiresAt: now + 30_000 };
+    return merged;
   } catch {
-    return cachedArticles?.data || [];
+    return cachedArticles?.data || mergeWithStarter([]);
   }
 }
 

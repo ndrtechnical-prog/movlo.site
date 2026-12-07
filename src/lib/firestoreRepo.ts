@@ -465,8 +465,9 @@ export async function seedInitialEditorialData(adminUid: string): Promise<{
   let articlesSeeded = 0;
 
   const existingCats = await getDocs(collection(db, "categories"));
-  if (existingCats.empty) {
-    for (const cat of DEFAULT_CATEGORIES) {
+  const existingCatIds = new Set(existingCats.docs.map((d) => d.id));
+  for (const cat of DEFAULT_CATEGORIES) {
+    if (!existingCatIds.has(cat.slug)) {
       await setDoc(doc(db, "categories", cat.slug), {
         slug: cat.slug,
         name: cat.name,
@@ -481,8 +482,12 @@ export async function seedInitialEditorialData(adminUid: string): Promise<{
   }
 
   const existingArts = await getDocs(collection(db, "articles"));
-  if (existingArts.empty) {
-    for (const art of STARTER_ARTICLES) {
+  const existingArtIds = new Set(existingArts.docs.map((d) => d.id));
+  const existingArtSlugs = new Set(
+    existingArts.docs.map((d) => String((d.data() as Partial<Article>).slug || "").toLowerCase()).filter(Boolean)
+  );
+  for (const art of STARTER_ARTICLES) {
+    if (!existingArtIds.has(art.id) && !existingArtSlugs.has(art.slug.toLowerCase())) {
       await saveArticle({ ...art, authorUid: adminUid }, true);
       articlesSeeded++;
     }

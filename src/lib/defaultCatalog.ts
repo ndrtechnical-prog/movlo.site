@@ -1,4 +1,5 @@
 import { AdSettings, Article, Category, SiteSettings } from "../types";
+import { GOLD_CRYPTO_ARTICLES } from "./goldCryptoArticles";
 
 export const DEFAULT_CATEGORIES: Omit<Category, "createdAt" | "updatedAt">[] = [
   {
@@ -10,11 +11,27 @@ export const DEFAULT_CATEGORIES: Omit<Category, "createdAt" | "updatedAt">[] = [
     showInNav: true
   },
   {
+    id: "gold-markets",
+    slug: "gold-markets",
+    name: "Gold & Markets",
+    description: "Spot gold (XAU/USD) fluctuations, central bank demand, Treasury yields, and macro hedging.",
+    order: 2,
+    showInNav: true
+  },
+  {
+    id: "crypto-binance",
+    slug: "crypto-binance",
+    name: "Crypto & Binance",
+    description: "Actionable Binance spot, PAXG tokenized gold, BTC cycles, and crypto risk management guides.",
+    order: 3,
+    showInNav: true
+  },
+  {
     id: "technology",
     slug: "technology",
     name: "Technology",
     description: "Consumer hardware, cloud infrastructure, silicon, and software shifts.",
-    order: 2,
+    order: 4,
     showInNav: true
   },
   {
@@ -146,7 +163,7 @@ export const DEFAULT_AD_SETTINGS: Omit<AdSettings, "updatedAt"> = {
   }
 };
 
-export const STARTER_ARTICLES: Omit<Article, "createdAt" | "updatedAt">[] = [
+const BASE_STARTER_ARTICLES: Omit<Article, "createdAt" | "updatedAt">[] = [
   {
     id: "starter-on-device-ai-browsers-2026",
     title: "Why On-Device AI Is Reshaping Mobile Browsers and Search Habits",
@@ -448,4 +465,9 @@ Disable background app refresh for shopping, travel, and seasonal apps you open 
     isPopular: false,
     publishedAt: "2026-11-19T10:00:00.000Z"
   }
+];
+
+export const STARTER_ARTICLES: Omit<Article, "createdAt" | "updatedAt">[] = [
+  ...GOLD_CRYPTO_ARTICLES,
+  ...BASE_STARTER_ARTICLES
 ];

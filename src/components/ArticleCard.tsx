@@ -64,6 +64,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             src={article.featuredImageUrl}
             alt={article.featuredImageAlt || article.title}
             loading="lazy"
+            referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />

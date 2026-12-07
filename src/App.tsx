@@ -20,7 +20,7 @@ import {
   DEFAULT_SITE_SETTINGS,
   STARTER_ARTICLES
 } from "./lib/defaultCatalog";
-import { applySeoHead } from "./lib/seoHead";
+import { applySeoHead, toAbsoluteAssetUrl } from "./lib/seoHead";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
@@ -63,8 +63,32 @@ export function App() {
       fetchArticleMetricsMap().catch(() => ({}))
     ]);
 
-    setArticles(dbArticles.length > 0 ? dbArticles : STARTER_ARTICLES);
-    setCategories(dbCats.length > 0 ? dbCats : DEFAULT_CATEGORIES);
+    const mergedArticlesMap = new Map<string, Article>();
+    for (const art of STARTER_ARTICLES) {
+      mergedArticlesMap.set(art.slug.toLowerCase(), art);
+    }
+    for (const art of dbArticles) {
+      mergedArticlesMap.set(art.slug.toLowerCase(), art);
+    }
+    const mergedArticles = Array.from(mergedArticlesMap.values()).sort((a, b) => {
+      const ta = new Date(a.publishedAt || 0).getTime();
+      const tb = new Date(b.publishedAt || 0).getTime();
+      return tb - ta;
+    });
+
+    const mergedCatsMap = new Map<string, Category>();
+    for (const cat of DEFAULT_CATEGORIES) {
+      mergedCatsMap.set(cat.slug.toLowerCase(), cat);
+    }
+    for (const cat of dbCats) {
+      mergedCatsMap.set(cat.slug.toLowerCase(), cat);
+    }
+    const mergedCats = Array.from(mergedCatsMap.values()).sort(
+      (a, b) => (a.order || 0) - (b.order || 0)
+    );
+
+    setArticles(mergedArticles);
+    setCategories(mergedCats);
     setSiteSettings(dbSite);
     setAdSettings(dbAds);
     setMetricsMap(dbMetrics);
@@ -127,15 +151,54 @@ export function App() {
 
     if (pathname.startsWith("/article/") && activeArticle) {
       const canonical = `https://movlo.site/article/${activeArticle.slug}`;
+      const absImage = toAbsoluteAssetUrl(activeArticle.featuredImageUrl);
+      const rawTitle = activeArticle.seoTitle || activeArticle.title;
+      const finalTitle = /\bMOVLO\b/i.test(rawTitle) ? rawTitle : `${rawTitle} | MOVLO`;
+      const keywords = [
+        activeArticle.primaryKeyword,
+        ...(activeArticle.secondaryKeywords || [])
+      ].filter((k): k is string => Boolean(k && k.trim()));
+      const wordCount = activeArticle.contentMarkdown
+        ? activeArticle.contentMarkdown.trim().split(/\s+/).filter(Boolean).length
+        : undefined;
+
       const graph: object[] = [
         {
           "@type": activeArticle.schemaType === "NewsArticle" ? "NewsArticle" : "Article",
           "@id": `${canonical}#article`,
           headline: activeArticle.title,
           description: activeArticle.seoDescription || activeArticle.summary,
+          image: [
+            {
+              "@type": "ImageObject",
+              url: absImage,
+              width: 1280,
+              height: 720
+            }
+          ],
           datePublished: activeArticle.publishedAt,
+          dateModified: activeArticle.publishedAt,
+          articleSection: activeArticle.categoryName,
+          keywords: keywords.join(", "),
+          wordCount,
+          inLanguage: "en",
+          isAccessibleForFree: true,
           author: { "@type": "Person", name: activeArticle.authorName },
-          publisher: { "@type": "Organization", name: siteSettings.siteName || "MOVLO" },
+          publisher: {
+            "@type": "NewsMediaOrganization",
+            name: siteSettings.siteName || "MOVLO",
+            url: "https://movlo.site/",
+            logo: {
+              "@type": "ImageObject",
+              url: "https://movlo.site/icon-512.png",
+              width: 512,
+              height: 512
+            }
+          },
+          speakable: {
+            "@type": "SpeakableSpecification",
+            cssSelector: ["h1", ".editorial-prose p"]
+          },
           mainEntityOfPage: canonical
         },
         {
@@ -165,11 +228,15 @@ export function App() {
       }
 
       applySeoHead({
-        title: `${activeArticle.seoTitle || activeArticle.title} | MOVLO`,
+        title: finalTitle,
         description: activeArticle.seoDescription || activeArticle.summary,
         path: `/article/${activeArticle.slug}`,
         ogType: "article",
         imageUrl: activeArticle.featuredImageUrl,
+        imageAlt: activeArticle.featuredImageAlt || activeArticle.title,
+        keywords,
+        publishedTime: activeArticle.publishedAt,
+        section: activeArticle.categoryName,
         jsonLdGraph: graph
       });
       return;
@@ -183,12 +250,52 @@ export function App() {
           .split("-")
           .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
           .join(" ");
+      const catArticles = articles.filter((a) =>
+        activeCategorySlug === "trending-news"
+          ? a.categorySlug === activeCategorySlug || a.isBreaking
+          : a.categorySlug === activeCategorySlug
+      );
+      const leadImg = catArticles[0]?.featuredImageUrl;
+
       applySeoHead({
-        title: `${label} — Latest Coverage | MOVLO`,
+        title: `${label} – Latest News, Analysis & Guides | MOVLO`,
         description:
           cat?.description ||
-          `Read the latest ${label} news, analysis, and guides on MOVLO.`,
-        path: `/category/${activeCategorySlug}`
+          `Read the latest ${label} news, market analysis, and guides on MOVLO.`,
+        path: `/category/${activeCategorySlug}`,
+        imageUrl: leadImg,
+        imageAlt: `${label} coverage on MOVLO`,
+        jsonLdGraph: [
+          {
+            "@type": "CollectionPage",
+            "@id": `https://movlo.site/category/${activeCategorySlug}#webpage`,
+            url: `https://movlo.site/category/${activeCategorySlug}`,
+            name: `${label} | MOVLO`,
+            description: cat?.description || `${label} coverage on MOVLO`,
+            inLanguage: "en"
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://movlo.site/" },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: label,
+                item: `https://movlo.site/category/${activeCategorySlug}`
+              }
+            ]
+          },
+          {
+            "@type": "ItemList",
+            itemListElement: catArticles.slice(0, 12).map((art, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: `https://movlo.site/article/${art.slug}`,
+              name: art.title
+            }))
+          }
+        ]
       });
       return;
     }
@@ -214,11 +321,62 @@ export function App() {
     }
 
     applySeoHead({
-      title: siteSettings.defaultSeoTitle || "MOVLO — What's Trending. What's Worth Knowing.",
-      description: siteSettings.defaultSeoDescription,
-      path: "/"
+      title: "MOVLO – Gold Price News, Binance Crypto Strategy & Trends",
+      description:
+        "Track daily gold (XAU/USD) fluctuations, macro market research, Binance PAXG & Bitcoin strategies, and trending AI and tech analysis on MOVLO.",
+      path: "/",
+      imageUrl: "/assets/editorial/3d/gold-bullion-3d.jpg",
+      imageAlt: "MOVLO 3D editorial render of gold bullion bars and global crypto market analysis",
+      keywords: [
+        "gold price news",
+        "XAUUSD forecast",
+        "Binance crypto strategy",
+        "PAXG USDT",
+        "Bitcoin market analysis",
+        "MOVLO"
+      ],
+      jsonLdGraph: [
+        {
+          "@type": "WebSite",
+          "@id": "https://movlo.site/#website",
+          url: "https://movlo.site/",
+          name: "MOVLO",
+          description: siteSettings.tagline || "What's Trending. What's Worth Knowing.",
+          inLanguage: "en",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: "https://movlo.site/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "NewsMediaOrganization",
+          "@id": "https://movlo.site/#organization",
+          name: siteSettings.siteName || "MOVLO",
+          url: "https://movlo.site/",
+          logo: {
+            "@type": "ImageObject",
+            url: "https://movlo.site/icon-512.png",
+            width: 512,
+            height: 512
+          }
+        },
+        {
+          "@type": "ItemList",
+          name: "Latest Gold, Binance Crypto & Trending Stories",
+          itemListElement: articles.slice(0, 15).map((art, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `https://movlo.site/article/${art.slug}`,
+            name: art.title
+          }))
+        }
+      ]
     });
-  }, [pathname, activeArticle, activeCategorySlug, categories, siteSettings]);
+  }, [pathname, activeArticle, activeCategorySlug, articles, categories, siteSettings]);
 
   const renderRoute = () => {
     if (pathname.startsWith("/admin")) {

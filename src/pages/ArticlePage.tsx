@@ -144,7 +144,9 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
                 By {article.authorName}
               </span>
               <span>·</span>
-              <span>Published {formatEditorialDate(article.publishedAt)}</span>
+              <time dateTime={article.publishedAt}>
+                Published {formatEditorialDate(article.publishedAt)}
+              </time>
               <span>·</span>
               <span className="font-mono-tabular">
                 {article.readingTimeMinutes} min read
@@ -152,7 +154,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
             </div>
 
             {/* Social Sharing Links */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handleCopyLink}
@@ -162,10 +164,26 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
                 <span>{copied ? "Copied" : "Copy Link"}</span>
               </button>
               <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${article.title} — ${shareUrl}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#0A0A0A] font-medium"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#0A0A0A] font-medium"
+              >
+                Telegram
+              </a>
+              <a
                 href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#0A0A0A]"
+                className="hover:text-[#0A0A0A] font-medium"
               >
                 X
               </a>
@@ -173,7 +191,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
                 href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#0A0A0A]"
+                className="hover:text-[#0A0A0A] font-medium"
               >
                 LinkedIn
               </a>
@@ -187,6 +205,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
                 <img
                   src={article.featuredImageUrl}
                   alt={article.featuredImageAlt || article.title}
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -207,6 +226,102 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({
             adSettings={adSettings}
             onNavigate={onNavigate}
           />
+
+          {/* Internal Deep Links & Topic Keywords */}
+          {(article.internalLinks?.length || article.primaryKeyword || article.secondaryKeywords?.length) && (
+            <section className="mt-10 pt-6 border-t border-neutral-200 space-y-6">
+              {article.internalLinks && article.internalLinks.length > 0 && (
+                <div>
+                  <h2 className="font-editorial text-lg font-bold text-[#0A0A0A] mb-3">
+                    Related Market Briefings
+                  </h2>
+                  <ul className="space-y-2 text-sm">
+                    {article.internalLinks.map((linkItem, i) => (
+                      <li key={i}>
+                        <a
+                          href={`/article/${linkItem.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/article/${linkItem.slug}`);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="text-[#0A0A0A] font-medium hover:underline underline-offset-4 decoration-neutral-400"
+                        >
+                          → {linkItem.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(article.primaryKeyword || (article.secondaryKeywords && article.secondaryKeywords.length > 0)) && (
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-2">
+                    Topics Covered
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[article.primaryKeyword, ...(article.secondaryKeywords || [])]
+                      .filter((kw): kw is string => Boolean(kw && kw.trim()))
+                      .map((kw, idx) => (
+                        <a
+                          key={idx}
+                          href={`/search?q=${encodeURIComponent(kw)}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/search?q=${encodeURIComponent(kw)}`);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="px-2.5 py-1 border border-neutral-300 text-xs text-neutral-700 hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-colors"
+                        >
+                          {kw}
+                        </a>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Bottom Share Strip */}
+          <div className="mt-8 p-4 border border-neutral-200 bg-neutral-50 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0A0A0A]">
+              Share this briefing
+            </span>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${article.title} — ${shareUrl}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 border border-neutral-300 bg-white hover:border-[#0A0A0A]"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 border border-neutral-300 bg-white hover:border-[#0A0A0A]"
+              >
+                Telegram
+              </a>
+              <a
+                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 border border-neutral-300 bg-white hover:border-[#0A0A0A]"
+              >
+                Share on X
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="px-3 py-1.5 bg-[#0A0A0A] text-white cursor-pointer"
+              >
+                {copied ? "Link Copied" : "Copy Link"}
+              </button>
+            </div>
+          </div>
 
           {/* External Sources */}
           {article.externalSources && article.externalSources.length > 0 && (

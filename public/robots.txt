@@ -5,5 +5,18 @@ Allow: /category/
 Disallow: /admin
 Disallow: /api/
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
 Sitemap: https://movlo.site/sitemap-index.xml
 Sitemap: https://movlo.site/sitemap.xml
+Sitemap: https://movlo.site/news-sitemap.xml

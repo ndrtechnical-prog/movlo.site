@@ -871,6 +871,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <img
                       src={editingArticle.featuredImageUrl}
                       alt={editingArticle.featuredImageAlt || editingArticle.title}
+                      referrerPolicy="no-referrer"
                       className="w-full aspect-[16/9] object-cover border border-neutral-200 mb-6"
                     />
                   )}

@@ -11,11 +11,11 @@ interface HeaderProps {
 const NAV_ITEMS = [
   { label: "Home", path: "/" },
   { label: "Trending", path: "/category/trending-news" },
+  { label: "Gold & Markets", path: "/category/gold-markets" },
+  { label: "Crypto & Binance", path: "/category/crypto-binance" },
   { label: "Technology", path: "/category/technology" },
-  { label: "Entertainment", path: "/category/entertainment" },
-  { label: "AI & Technology", path: "/category/artificial-intelligence" },
+  { label: "AI & Tech", path: "/category/artificial-intelligence" },
   { label: "Gaming", path: "/category/gaming" },
-  { label: "Social Media", path: "/category/social-media" },
   { label: "How To", path: "/category/how-to-guides" }
 ];
 
@@ -75,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Center: Single-line Editorial Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-6 overflow-x-auto"
+            className="hidden lg:flex items-center gap-5 overflow-x-auto"
           >
             {NAV_ITEMS.map((item) => {
               const active =

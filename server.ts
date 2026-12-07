@@ -18,9 +18,12 @@ import {
 } from "./server/services/aiEditorial.js";
 import {
   buildSitemapXml,
+  buildNewsSitemapXml,
+  buildRssFeedXml,
   buildSitemapIndexXml,
   injectMetaIntoHtml,
-  renderArticleMetaHtml
+  renderArticleMetaHtml,
+  renderCollectionMetaHtml
 } from "./server/services/seoRenderer.js";
 
 dotenv.config();
@@ -84,10 +87,10 @@ app.get("/sw.js", (_req: Request, res: Response) => {
   }
 });
 
-// Technical SEO: robots.txt & dynamic sitemaps
+// Technical SEO: robots.txt, dynamic sitemaps, news-sitemap & RSS feed
 app.get("/robots.txt", (_req: Request, res: Response) => {
   res.type("text/plain").send(
-    `User-agent: *\nAllow: /\nAllow: /article/\nAllow: /category/\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap-index.xml\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nAllow: /article/\nAllow: /category/\nDisallow: /admin\nDisallow: /api/\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap-index.xml\nSitemap: ${SITE_ORIGIN}/sitemap.xml\nSitemap: ${SITE_ORIGIN}/news-sitemap.xml\n`
   );
 });
 
@@ -101,6 +104,24 @@ app.get("/sitemap.xml", async (_req: Request, res: Response) => {
     res.type("application/xml").send(buildSitemapXml(articles));
   } catch {
     res.type("application/xml").send(buildSitemapXml([]));
+  }
+});
+
+app.get("/news-sitemap.xml", async (_req: Request, res: Response) => {
+  try {
+    const articles = await fetchPublishedArticlesPublic();
+    res.type("application/xml").send(buildNewsSitemapXml(articles));
+  } catch {
+    res.type("application/xml").send(buildNewsSitemapXml([]));
+  }
+});
+
+app.get(["/rss.xml", "/feed.xml"], async (_req: Request, res: Response) => {
+  try {
+    const articles = await fetchPublishedArticlesPublic();
+    res.type("application/rss+xml").send(buildRssFeedXml(articles));
+  } catch {
+    res.type("application/rss+xml").send(buildRssFeedXml([]));
   }
 });
 
@@ -259,10 +280,17 @@ async function applyRouteSeoHtml(
       .split("-")
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
-    return injectMetaIntoHtml(html, {
-      title: `${label} — Trending Coverage & Explainers | MOVLO`,
-      description: `Read the latest ${label} reporting, analysis, and guides on MOVLO.`,
-      canonical: `${SITE_ORIGIN}/category/${slug}`
+    const all = await fetchPublishedArticlesPublic();
+    const catArticles = all.filter((a) =>
+      slug === "trending-news" ? a.categorySlug === slug || Boolean((a as any).isBreaking) : a.categorySlug === slug
+    );
+    return renderCollectionMetaHtml(html, {
+      title: `${label} – Latest News, Analysis & Guides | MOVLO`,
+      description: `Read the latest ${label} reporting, market analysis, and guides on MOVLO.`,
+      canonical: `${SITE_ORIGIN}/category/${slug}`,
+      articles: catArticles.length > 0 ? catArticles : all.slice(0, 10),
+      categoryLabel: label,
+      categorySlug: slug
     });
   }
 
@@ -305,6 +333,17 @@ async function applyRouteSeoHtml(
     });
   }
 
+  if (urlPath === "/") {
+    const all = await fetchPublishedArticlesPublic();
+    return renderCollectionMetaHtml(html, {
+      title: "MOVLO – Gold Price News, Binance Crypto Strategy & Trends",
+      description:
+        "Track daily gold (XAU/USD) fluctuations, macro market research, Binance PAXG & Bitcoin strategies, and trending AI and tech analysis on MOVLO.",
+      canonical: `${SITE_ORIGIN}/`,
+      articles: all
+    });
+  }
+
   return html;
 }
 
@@ -316,7 +355,7 @@ async function startServer() {
     });
 
     app.get(
-      ["/article/:slug", "/category/:slug", "/admin", "/about", "/contact", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy"],
+      ["/", "/article/:slug", "/category/:slug", "/admin", "/about", "/contact", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy"],
       async (req: Request, res: Response, next: NextFunction) => {
         try {
           const indexPath = path.join(process.cwd(), "index.html");

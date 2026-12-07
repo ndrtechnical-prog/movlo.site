@@ -56,7 +56,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   adSettings,
   onNavigate
 }) => {
-  const [latestLimit, setLatestLimit] = useState(6);
+  const [latestLimit, setLatestLimit] = useState(12);
 
   const breakingArticles = useMemo(() => {
     const flagged = articles.filter((a) => a.isBreaking);
@@ -99,6 +99,16 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
     return terms.slice(0, 10);
   }, [articles]);
+
+  const goldMarkets = useMemo(
+    () => articles.filter((a) => a.categorySlug === "gold-markets").slice(0, 6),
+    [articles]
+  );
+
+  const cryptoBinance = useMemo(
+    () => articles.filter((a) => a.categorySlug === "crypto-binance").slice(0, 6),
+    [articles]
+  );
 
   const techAndAi = useMemo(
     () =>
@@ -175,7 +185,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-neutral-200 text-xs text-neutral-500">
         <span className="font-medium text-neutral-800">{siteSettings.tagline}</span>
         <div className="flex items-center gap-4 overflow-x-auto">
-          {categories.slice(0, 6).map((c) => (
+          {categories.filter((c) => c.showInNav).slice(0, 8).map((c) => (
             <a
               key={c.slug}
               href={`/category/${c.slug}`}
@@ -302,6 +312,42 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Homepage Editorial Strip Ad */}
       <AdSlot placement="homepage_banner" adSettings={adSettings} className="mb-14" />
 
+      {/* GOLD FLUCTUATIONS & MACRO MARKETS */}
+      {goldMarkets.length > 0 && (
+        <section aria-label="Gold Fluctuations and Macro Markets" className="mb-14">
+          <SectionHeader
+            kicker="Precious Metals Desk"
+            title="Gold Fluctuations & Macro Markets"
+            actionLabel="All Gold Reports"
+            actionPath="/category/gold-markets"
+            onNavigate={onNavigate}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {goldMarkets.map((art) => (
+              <ArticleCard key={art.id} article={art} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* BINANCE & CRYPTO NEXT-MOVE STRATEGY */}
+      {cryptoBinance.length > 0 && (
+        <section aria-label="Binance and Crypto Strategy" className="mb-14">
+          <SectionHeader
+            kicker="Digital Assets Desk"
+            title="Binance & Crypto Next-Move Strategy"
+            actionLabel="All Crypto Guides"
+            actionPath="/category/crypto-binance"
+            onNavigate={onNavigate}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {cryptoBinance.map((art) => (
+              <ArticleCard key={art.id} article={art} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 4. TECHNOLOGY & AI */}
       {techAndAi.length > 0 && (
         <section aria-label="Technology and AI" className="mb-14">
@@ -389,13 +435,20 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {articles.length > latestLimit && (
-            <div className="mt-10 text-center">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => setLatestLimit((prev) => prev + 6)}
+                onClick={() => setLatestLimit((prev) => prev + 12)}
                 className="px-6 py-2.5 border border-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.14em] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white transition-colors cursor-pointer"
               >
-                Load More Articles
+                Load More Articles ({articles.length - latestLimit} Remaining)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLatestLimit(articles.length)}
+                className="px-5 py-2.5 border border-neutral-300 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-700 hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-colors cursor-pointer"
+              >
+                Show All ({articles.length})
               </button>
             </div>
           )}
