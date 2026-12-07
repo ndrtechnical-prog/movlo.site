@@ -29,6 +29,7 @@ function absoluteAssetUrl(url?: string): string {
 export function buildSitemapXml(articles: PublicArticleDoc[]): string {
   const staticPaths = [
     { loc: "/", changefreq: "hourly", priority: "1.0" },
+    { loc: "/top-stories", changefreq: "hourly", priority: "1.0" },
     { loc: "/category/trending-news", changefreq: "hourly", priority: "0.95" },
     { loc: "/category/gold-markets", changefreq: "hourly", priority: "0.95" },
     { loc: "/category/crypto-binance", changefreq: "hourly", priority: "0.95" },

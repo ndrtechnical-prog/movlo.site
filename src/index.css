@@ -23,6 +23,7 @@
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   .font-mono-tabular {
@@ -31,18 +32,19 @@
   }
 }
 
-/* Editorial Article Prose */
+/* Clear, Highly Readable Editorial Article Prose */
 .editorial-prose {
   font-family: var(--font-sans);
   color: #171717;
   font-size: 1.0625rem;
   line-height: 1.8;
+  max-width: 68ch;
 }
 
 .editorial-prose h2 {
   font-family: var(--font-serif);
-  font-size: 1.625rem;
-  line-height: 1.25;
+  font-size: 1.55rem;
+  line-height: 1.28;
   font-weight: 700;
   color: #0a0a0a;
   margin-top: 2.25rem;
@@ -52,7 +54,7 @@
 
 .editorial-prose h3 {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   line-height: 1.35;
   font-weight: 600;
   color: #0a0a0a;
@@ -66,8 +68,8 @@
 
 .editorial-prose ul,
 .editorial-prose ol {
-  margin-bottom: 1.25rem;
-  padding-left: 1.5rem;
+  margin-bottom: 1.35rem;
+  padding-left: 1.35rem;
 }
 
 .editorial-prose ul {
@@ -79,7 +81,7 @@
 }
 
 .editorial-prose li {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 
 .editorial-prose a {
@@ -95,8 +97,9 @@
 }
 
 .editorial-prose blockquote {
-  border-left: 2px solid #0a0a0a;
-  padding-left: 1.25rem;
+  border-top: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 1.25rem 0;
   margin: 1.75rem 0;
   font-family: var(--font-serif);
   font-style: italic;

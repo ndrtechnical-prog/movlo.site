@@ -333,6 +333,17 @@ async function applyRouteSeoHtml(
     });
   }
 
+  if (urlPath === "/top-stories" || urlPath === "/trending") {
+    const all = await fetchPublishedArticlesPublic();
+    return renderCollectionMetaHtml(html, {
+      title: "Top Stories – Gold News, Binance Crypto & Global Markets | MOVLO",
+      description:
+        "Live Top Stories on gold price fluctuations, Binance PAXG & Bitcoin moves, and trending global news.",
+      canonical: `${SITE_ORIGIN}/top-stories`,
+      articles: all
+    });
+  }
+
   if (urlPath === "/") {
     const all = await fetchPublishedArticlesPublic();
     return renderCollectionMetaHtml(html, {
@@ -355,7 +366,7 @@ async function startServer() {
     });
 
     app.get(
-      ["/", "/article/:slug", "/category/:slug", "/admin", "/about", "/contact", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy"],
+      ["/", "/top-stories", "/trending", "/article/:slug", "/category/:slug", "/admin", "/about", "/contact", "/editorial-policy", "/privacy-policy", "/terms", "/disclaimer", "/cookie-policy"],
       async (req: Request, res: Response, next: NextFunction) => {
         try {
           const indexPath = path.join(process.cwd(), "index.html");

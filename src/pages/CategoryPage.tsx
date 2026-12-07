@@ -26,6 +26,9 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   );
 
   const filtered = useMemo(() => {
+    if (slug === "top-stories") {
+      return articles;
+    }
     if (slug === "trending-news") {
       return articles.filter((a) => a.categorySlug === slug || a.isBreaking);
     }
@@ -33,11 +36,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   }, [articles, slug]);
 
   const title =
-    category?.name ||
-    slug
-      .split("-")
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(" ");
+    slug === "top-stories"
+      ? "Top Stories"
+      : category?.name ||
+        slug
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
 
   return (
     <main className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10">

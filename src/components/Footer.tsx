@@ -70,6 +70,11 @@ export const Footer: React.FC<FooterProps> = ({
             </h3>
             <ul className="space-y-2 text-sm text-neutral-700">
               <li>
+                <a href="/top-stories" onClick={(e) => handleLink(e, "/top-stories")} className="hover:text-[#0A0A0A] hover:underline underline-offset-4">
+                  Top Stories
+                </a>
+              </li>
+              <li>
                 <a href="/about" onClick={(e) => handleLink(e, "/about")} className="hover:text-[#0A0A0A] hover:underline underline-offset-4">
                   About Us
                 </a>
@@ -112,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             © {new Date().getFullYear()} {siteSettings.siteName || "MOVLO"} ({siteSettings.domain || "https://movlo.site"}). All rights reserved.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             {siteSettings.socialLinks?.x && (
               <a href={siteSettings.socialLinks.x} target="_blank" rel="noopener noreferrer" className="hover:text-[#0A0A0A]">
                 X
@@ -128,8 +133,14 @@ export const Footer: React.FC<FooterProps> = ({
                 LinkedIn
               </a>
             )}
+            <a href="/rss.xml" className="hover:text-[#0A0A0A]">
+              RSS
+            </a>
             <a href="/sitemap.xml" className="hover:text-[#0A0A0A]">
               Sitemap
+            </a>
+            <a href="/admin" onClick={(e) => handleLink(e, "/admin")} className="hover:text-[#0A0A0A]">
+              Editorial Desk
             </a>
           </div>
         </div>

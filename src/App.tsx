@@ -133,6 +133,9 @@ export function App() {
   }, [pathname, articles]);
 
   const activeCategorySlug = useMemo(() => {
+    if (pathname === "/top-stories" || pathname === "/trending") {
+      return "top-stories";
+    }
     const match = pathname.match(/^\/category\/([a-z0-9-]+)$/i);
     return match ? match[1].toLowerCase() : null;
   }, [pathname]);
@@ -244,25 +247,31 @@ export function App() {
 
     if (activeCategorySlug) {
       const cat = categories.find((c) => c.slug === activeCategorySlug);
-      const label =
-        cat?.name ||
-        activeCategorySlug
-          .split("-")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(" ");
-      const catArticles = articles.filter((a) =>
-        activeCategorySlug === "trending-news"
-          ? a.categorySlug === activeCategorySlug || a.isBreaking
-          : a.categorySlug === activeCategorySlug
-      );
+      const isTopStories = activeCategorySlug === "top-stories";
+      const label = isTopStories
+        ? "Top Stories"
+        : cat?.name ||
+          activeCategorySlug
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+      const catArticles = isTopStories
+        ? articles
+        : articles.filter((a) =>
+            activeCategorySlug === "trending-news"
+              ? a.categorySlug === activeCategorySlug || a.isBreaking
+              : a.categorySlug === activeCategorySlug
+          );
       const leadImg = catArticles[0]?.featuredImageUrl;
+      const routePath = isTopStories ? "/top-stories" : `/category/${activeCategorySlug}`;
 
       applySeoHead({
         title: `${label} – Latest News, Analysis & Guides | MOVLO`,
-        description:
-          cat?.description ||
-          `Read the latest ${label} news, market analysis, and guides on MOVLO.`,
-        path: `/category/${activeCategorySlug}`,
+        description: isTopStories
+          ? "Live Top Stories on gold prices, Binance crypto strategies, and global market news."
+          : cat?.description ||
+            `Read the latest ${label} news, market analysis, and guides on MOVLO.`,
+        path: routePath,
         imageUrl: leadImg,
         imageAlt: `${label} coverage on MOVLO`,
         jsonLdGraph: [

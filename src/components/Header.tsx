@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Search, X, Menu, ShieldCheck } from "lucide-react";
+import { Search, X, Menu } from "lucide-react";
 import { SiteSettings } from "../types";
 
 interface HeaderProps {
@@ -9,14 +9,11 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS = [
-  { label: "Home", path: "/" },
-  { label: "Trending", path: "/category/trending-news" },
+  { label: "Top Stories", path: "/top-stories" },
   { label: "Gold & Markets", path: "/category/gold-markets" },
   { label: "Crypto & Binance", path: "/category/crypto-binance" },
-  { label: "Technology", path: "/category/technology" },
-  { label: "AI & Tech", path: "/category/artificial-intelligence" },
-  { label: "Gaming", path: "/category/gaming" },
-  { label: "How To", path: "/category/how-to-guides" }
+  { label: "Tech & AI", path: "/category/artificial-intelligence" },
+  { label: "Guides", path: "/category/how-to-guides" }
 ];
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,19 +38,20 @@ export const Header: React.FC<HeaderProps> = ({
     e.preventDefault();
     setMobileMenuOpen(false);
     onNavigate(path);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-16 flex items-center justify-between gap-4">
-          {/* Left: MOVLO Brand Wordmark */}
+        <div className="h-14 sm:h-16 flex items-center justify-between gap-6">
+          {/* Zone 1: Clean Brand Wordmark */}
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="lg:hidden p-1.5 -ml-1.5 text-neutral-800 hover:text-black cursor-pointer"
+              className="lg:hidden p-2 -ml-2 text-neutral-800 hover:text-black cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -61,33 +59,28 @@ export const Header: React.FC<HeaderProps> = ({
             <a
               href="/"
               onClick={(e) => handleLinkClick(e, "/")}
-              className="flex items-center gap-2.5 group"
+              className="font-editorial text-xl font-extrabold tracking-tight text-[#0A0A0A] whitespace-nowrap shrink-0"
             >
-              <span className="inline-flex items-center justify-center w-7 h-7 bg-[#0A0A0A] text-white font-editorial font-bold text-base tracking-tight">
-                M
-              </span>
-              <span className="font-editorial text-xl font-extrabold tracking-tight text-[#0A0A0A]">
-                {siteSettings.logoText || "MOVLO"}
-              </span>
+              {siteSettings.logoText || "MOVLO"}
             </a>
           </div>
 
-          {/* Center: Single-line Editorial Navigation */}
+          {/* Zone 2: 5 Concise Single-Line Navigation Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-5 overflow-x-auto"
+            className="hidden lg:flex items-center gap-7"
           >
             {NAV_ITEMS.map((item) => {
               const active =
-                item.path === "/"
-                  ? currentPath === "/"
+                item.path === "/top-stories"
+                  ? currentPath === "/top-stories" || currentPath === "/trending"
                   : currentPath.startsWith(item.path);
               return (
                 <a
                   key={item.path}
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className={`text-[13px] whitespace-nowrap transition-colors py-1 border-b-2 ${
+                  className={`text-sm whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
                     active
                       ? "border-[#0A0A0A] font-semibold text-[#0A0A0A]"
                       : "border-transparent font-medium text-neutral-600 hover:text-[#0A0A0A]"
@@ -99,29 +92,17 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Right: Search Icon & Studio */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Single Search Control */}
+          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
-              aria-label="Search articles"
-              className="p-2 text-neutral-700 hover:text-[#0A0A0A] hover:bg-neutral-100 transition-colors cursor-pointer"
+              aria-label="Search stories"
+              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-neutral-700 hover:text-[#0A0A0A] hover:bg-neutral-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+              <span className="hidden sm:inline">Search</span>
             </button>
-
-            <a
-              href="/admin"
-              onClick={(e) => handleLinkClick(e, "/admin")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-semibold tracking-wide transition-colors ${
-                currentPath.startsWith("/admin")
-                  ? "bg-[#0A0A0A] text-white border-[#0A0A0A]"
-                  : "bg-white text-neutral-800 border-neutral-300 hover:border-[#0A0A0A]"
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Studio</span>
-            </a>
           </div>
         </div>
 
@@ -136,13 +117,13 @@ export const Header: React.FC<HeaderProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search trending topics, guides, AI, tech, gaming..."
+              placeholder="Search gold prices, Bitcoin, PAXG, Fed news..."
               autoFocus
               className="w-full bg-transparent text-sm text-[#0A0A0A] placeholder:text-neutral-400 focus:outline-none"
             />
             <button
               type="submit"
-              className="px-4 py-1.5 bg-[#0A0A0A] text-white text-xs font-semibold uppercase tracking-wider hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
+              className="px-4 py-1.5 bg-[#0A0A0A] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
             >
               Search
             </button>
@@ -151,18 +132,26 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-neutral-200 space-y-1">
+          <div className="lg:hidden py-3 border-t border-neutral-200 space-y-1">
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, "/")}
+              className={`block px-2 py-2.5 text-sm ${
+                currentPath === "/"
+                  ? "font-semibold text-[#0A0A0A] bg-neutral-100"
+                  : "font-medium text-neutral-700 hover:bg-neutral-50"
+              }`}
+            >
+              Home
+            </a>
             {NAV_ITEMS.map((item) => {
-              const active =
-                item.path === "/"
-                  ? currentPath === "/"
-                  : currentPath.startsWith(item.path);
+              const active = currentPath.startsWith(item.path);
               return (
                 <a
                   key={item.path}
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className={`block px-2 py-2 text-sm ${
+                  className={`block px-2 py-2.5 text-sm ${
                     active
                       ? "font-semibold text-[#0A0A0A] bg-neutral-100"
                       : "font-medium text-neutral-700 hover:bg-neutral-50"
