@@ -8,17 +8,3 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
-
-// Unregister any legacy service workers cleanly on load
-if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((regs) => {
-        regs.forEach((reg) => {
-          reg.unregister().catch(() => {});
-        });
-      })
-      .catch(() => {});
-  });
-}

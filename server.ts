@@ -64,14 +64,24 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
-// Clean Service Worker unregistration for returning legacy visitors
-app.get(["/sw.js", "/service-worker.js"], (_req: Request, res: Response) => {
+// Serve Monetag Push Service Worker at /sw.js without aggressive caching
+app.get("/sw.js", (_req: Request, res: Response) => {
+  const candidates = [
+    path.join(process.cwd(), "public", "sw.js"),
+    path.join(process.cwd(), "dist", "sw.js"),
+    path.join(process.cwd(), "sw.js")
+  ];
+  const found = candidates.find((p) => fs.existsSync(p));
   res.setHeader("Content-Type", "application/javascript; charset=UTF-8");
   res.setHeader("Service-Worker-Allowed", "/");
-  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-  res.send(
-    `self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>self.registration.unregister())));`
-  );
+  res.setHeader("Cache-Control", "no-cache");
+  if (found) {
+    res.sendFile(found);
+  } else {
+    res.send(
+      `self.options = { "domain": "5gvci.com", "zoneId": 11766512 };\nself.lary = "";\nimportScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw');\n`
+    );
+  }
 });
 
 // Technical SEO: robots.txt & dynamic sitemaps
